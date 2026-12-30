@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Pricing — Portify AI{% endblock %}
+
+{% block content %}
+<section class="app-page">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">Plans &amp; Billing</span>
+      <h2>Transparent freemium pricing</h2>
+      <p>Build and publish on the Free plan immediately. Paid checkout stays disabled until a legitimate payment gateway is configured.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div>
+          <span class="badge badge-free">{% if profile and not profile.is_premium %}Your Current Plan{% else %}Starter{% endif %}</span>
+          <h3 style="margin:0.65rem 0 0.3rem;font-size:1.45rem;">Free Plan</h3>
+        </div>
+        <div class="price-amount"><strong>$0</strong><span>/ forever</span></div>
+        <ul class="price-list">
+          {% for feat in free_features %}
+            <li><span class="price-check">&#10003;</span><span>{{ feat }}</span></li>
+          {% endfor %}
+        </ul>
+        <a href="{% if request.user.is_authenticated %}{% url 'portfolios:dashboard' %}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-primary btn-block">
+          {% if request.user.is_authenticated %}Return to Dashboard{% else %}Create Free Account{% endif %}
+        </a>
+      </div>
+
+      <div class="price-card featured">
+        <div>
+          <span class="badge badge-premium">{% if profile and profile.is_premium %}Your Current Plan{% else %}Premium{% endif %}</span>
+          <h3 style="margin:0.65rem 0 0.3rem;font-size:1.45rem;">Premium Plan</h3>
+        </div>
+        <div class="price-amount"><strong>TBD</strong><span>gateway integration pending</span></div>
+        <ul class="price-list">
+          {% for feat in premium_features %}
+            <li><span class="price-check">&#10003;</span><span>{{ feat }}</span></li>
+          {% endfor %}
+        </ul>
+        {% if payment_gateway_enabled %}
+          <div class="notice-box info">Payment gateway flag is enabled, but checkout handlers are not implemented in this build.</div>
+        {% else %}
+          <div class="notice-box info">
+            <strong>No fake billing:</strong> Paid features remain locked until a real payment processor (Stripe, Razorpay, etc.) is configured via environment variables.
+          </div>
+        {% endif %}
+        <button type="button" class="btn btn-secondary btn-block" disabled>Upgrade Unavailable</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

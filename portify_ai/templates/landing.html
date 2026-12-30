@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+
+{% block title %}Portify AI — Your Professional Portfolio, Created in Minutes.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="hero-eyebrow">No-Code Portfolio Builder for Modern Careers</span>
+      <h1>Your Professional Portfolio, <span class="gradient-text">Created in Minutes.</span></h1>
+      <p class="hero-subtitle">
+        Answer a simple 6-step questionnaire, choose from designer-crafted templates, customize colors and layouts in real time, and publish or export a clean responsive website—without writing a single line of code.
+      </p>
+      <div class="hero-cta">
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'portfolios:dashboard' %}" class="btn btn-primary btn-lg">Open Dashboard &rarr;</a>
+          <a href="{% url 'portfolios:create' %}" class="btn btn-secondary btn-lg">Start New Portfolio</a>
+        {% else %}
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Start Building Free &rarr;</a>
+          <a href="#templates" class="btn btn-secondary btn-lg">Explore Templates</a>
+        {% endif %}
+      </div>
+      <div class="hero-trust">
+        <span>&#10003; Free plan, no card required</span>
+        <span>&#10003; Zero fabricated content</span>
+        <span>&#10003; Clean HTML/CSS/JS ZIP export</span>
+      </div>
+    </div>
+
+    <div class="hero-showcase" aria-label="Illustrative layout preview of the Portify AI builder">
+      <div class="browser-chrome">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        <span class="chrome-url">portify-ai / live-editor</span>
+      </div>
+      <div class="hero-mini-app">
+        <div class="mini-panel">
+          <div class="mini-label">Guided Steps</div>
+          <div class="mini-step done"><span class="mini-step-dot">&#10003;</span> Personal Info</div>
+          <div class="mini-step done"><span class="mini-step-dot">&#10003;</span> Education</div>
+          <div class="mini-step done"><span class="mini-step-dot">&#10003;</span> Skills &amp; Stack</div>
+          <div class="mini-step active"><span class="mini-step-dot">4</span> Projects</div>
+          <div class="mini-step"><span class="mini-step-dot">5</span> Experience</div>
+          <div class="mini-step"><span class="mini-step-dot">6</span> Career &amp; Links</div>
+        </div>
+        <div class="mini-preview-card">
+          <div class="mini-avatar">PA</div>
+          <div class="mini-line dark"></div>
+          <div class="mini-line med"></div>
+          <div class="mini-line short" style="margin-top:0.65rem;"></div>
+          <div class="mini-line" style="width:94%;"></div>
+          <div class="mini-cards-row">
+            <div class="mini-subcard">
+              <div class="mini-line dark" style="height:6px;width:70%;"></div>
+              <div class="mini-line" style="height:5px;width:90%;"></div>
+            </div>
+            <div class="mini-subcard">
+              <div class="mini-line dark" style="height:6px;width:62%;"></div>
+              <div class="mini-line" style="height:5px;width:85%;"></div>
+            </div>
+          </div>
+          <div class="mini-disclaimer">Illustrative wireframe preview</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Templates Section -->
+<section id="templates" class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">Portfolio Templates</span>
+      <h2>Choose a design built for your role</h2>
+      <p>Every template adapts seamlessly to mobile and desktop screens and supports custom colors, typography, layout modes, and section ordering.</p>
+    </div>
+
+    <div class="templates-grid">
+      {% for tpl in templates %}
+      <article class="tpl-card">
+        <div class="tpl-mockup tpl-mockup-{{ tpl.key }}" aria-hidden="true">
+          <div class="mock-top">
+            <span style="width:18px;height:18px;border-radius:6px;background:{{ tpl.accent }};display:inline-block;"></span>
+            <div class="mock-nav-dots"><span></span><span></span><span></span></div>
+          </div>
+          <div>
+            <div class="mock-hero-bar"></div>
+            <div class="mock-hero-sub" style="background:{{ tpl.accent }};"></div>
+          </div>
+          <div class="mock-grid">
+            <div class="mock-tile"></div>
+            <div class="mock-tile"></div>
+            <div class="mock-tile"></div>
+          </div>
+        </div>
+        <div class="tpl-body">
+          <div class="tpl-head">
+            <h3>{{ tpl.name }}</h3>
+            <span class="badge {% if tpl.is_premium %}badge-premium{% else %}badge-free{% endif %}">{{ tpl.badge }}</span>
+          </div>
+          <p>{{ tpl.tagline }}</p>
+          <div class="tpl-actions">
+            {% if request.user.is_authenticated %}
+              <a href="{% url 'portfolios:create' %}?template={{ tpl.key }}" class="btn {% if tpl.is_premium %}btn-secondary{% else %}btn-primary{% endif %} btn-sm btn-block">
+                {% if tpl.is_premium %}Preview Tier &rarr;{% else %}Use Template &rarr;{% endif %}
+              </a>
+            {% else %}
+              <a href="{% url 'accounts:register' %}" class="btn {% if tpl.is_premium %}btn-secondary{% else %}btn-primary{% endif %} btn-sm btn-block">
+                Start with {{ tpl.badge }}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="section section-soft">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">Features</span>
+      <h2>Everything you need to stand out professionally</h2>
+      <p>Designed like a modern SaaS website builder, backed by real Django authentication, MySQL persistence, and privacy-first architecture.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#9998;</div>
+        <h3>Guided 6-Step Questionnaire</h3>
+        <p>Collect personal info, education, skills, multiple projects, internships, certifications, and career goals with autosave at every step.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#9635;</div>
+        <h3>Real-Time Live Preview</h3>
+        <p>Edit headlines, switch templates, reorder sections, and test desktop and mobile viewports instantly before publishing.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#10004;</div>
+        <h3>Truthful Generation</h3>
+        <p>Portify AI never invents degrees, metrics, or work history. Your site strictly showcases real details you confirm.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#8681;</div>
+        <h3>Clean Static ZIP Export</h3>
+        <p>Download a portable ZIP containing standalone HTML, CSS, JavaScript, and your uploaded profile photo ready for Netlify or GitHub Pages.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#127760;</div>
+        <h3>One-Click Public URL</h3>
+        <p>Publish to a unique URL on this server, copy your shareable link instantly, or unpublish whenever you want.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true">&#128274;</div>
+        <h3>Privacy &amp; Security Built In</h3>
+        <p>CSRF protection, strict image magic-byte validation, ownership checks, hashed passwords, and opt-in public phone/email visibility.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="how-it-works" class="section section-navy">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">How It Works</span>
+      <h2>From blank page to live portfolio in 4 steps</h2>
+      <p>No wrestling with HTML, CSS frameworks, or deployment scripts.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="how-card">
+        <div class="how-num">1</div>
+        <h3>Create your account</h3>
+        <p>Register in seconds using secure Django authentication. Your workspace stays strictly private.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">2</div>
+        <h3>Answer simple questions</h3>
+        <p>Fill out your education, skills, projects, experience, and links with automatic saving and validation.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">3</div>
+        <h3>Customize &amp; preview</h3>
+        <p>Pick a template, tune colors, fonts, layout, and drag sections into your preferred order with live preview.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">4</div>
+        <h3>Publish or export ZIP</h3>
+        <p>Go live immediately on a unique shareable link or download clean static files to host anywhere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">Pricing</span>
+      <h2>Simple freemium plans, built honestly</h2>
+      <p>Start free today. Paid upgrades remain disabled until a legitimate payment gateway is configured.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div>
+          <span class="badge badge-free">Starter</span>
+          <h3 style="margin:0.65rem 0 0.3rem;font-size:1.4rem;">Free Plan</h3>
+          <p style="margin:0;color:var(--ink-secondary);font-size:0.9rem;">Everything a student or job seeker needs to launch their first portfolio.</p>
+        </div>
+        <div class="price-amount"><strong>$0</strong><span>/ forever</span></div>
+        <ul class="price-list">
+          {% for feat in free_features %}
+            <li><span class="price-check">&#10003;</span><span>{{ feat }}</span></li>
+          {% endfor %}
+        </ul>
+        <a href="{% if request.user.is_authenticated %}{% url 'portfolios:dashboard' %}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-primary btn-block">
+          {% if request.user.is_authenticated %}Go to Dashboard{% else %}Start Free Now{% endif %}
+        </a>
+      </div>
+
+      <div class="price-card featured">
+        <div>
+          <span class="badge badge-premium">Pro</span>
+          <h3 style="margin:0.65rem 0 0.3rem;font-size:1.4rem;">Premium Plan</h3>
+          <p style="margin:0;color:var(--ink-secondary);font-size:0.9rem;">For multi-role builders, designers, and AI engineers who want full control.</p>
+        </div>
+        <div class="price-amount"><strong>Coming Soon</strong><span>payment gateway pending</span></div>
+        <ul class="price-list">
+          {% for feat in premium_features %}
+            <li><span class="price-check">&#10003;</span><span>{{ feat }}</span></li>
+          {% endfor %}
+        </ul>
+        <div class="notice-box info">
+          Checkout is intentionally disabled until a real payment provider (e.g., Stripe or Razorpay) is connected.
+        </div>
+        <button type="button" class="btn btn-secondary btn-block" disabled>Billing Not Yet Configured</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="section section-soft">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-kicker">FAQ</span>
+      <h2>Frequently asked questions</h2>
+      <p>Clear answers on privacy, publishing, exports, and plans.</p>
+    </div>
+
+    <div class="faq-list">
+      {% for item in faqs %}
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>{{ item.q }}</span>
+            <span class="faq-chevron" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel">{{ item.a }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <h2>Ready to showcase your real work?</h2>
+      <p>Build a clean, recruiter-ready portfolio in minutes—with live preview, privacy controls, and zero coding required.</p>
+      <a href="{% if request.user.is_authenticated %}{% url 'portfolios:create' %}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-secondary btn-lg">
+        Start Building Free &rarr;
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

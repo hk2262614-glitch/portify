@@ -1,0 +1,27 @@
+{% if section_visibility.experience %}
+<section id="sec-experience" class="pf-section pf-reveal">
+  <div class="pf-container">
+    <h2 class="pf-section-title">Experience</h2>
+    <div class="pf-timeline">
+      {% for exp in experiences %}
+        <article class="pf-card">
+          <div class="pf-timeline-head">
+            <div>
+              <h3>{{ exp.role }}</h3>
+              <div class="pf-org">
+                {{ exp.organization }}{% if exp.location %} &bull; {{ exp.location }}{% endif %}
+              </div>
+            </div>
+            <div class="pf-duration">
+              {{ exp.entry_type_label }}{% if exp.duration %} &bull; {{ exp.duration }}{% endif %}
+            </div>
+          </div>
+          {% if exp.description %}
+            <p class="pf-timeline-body">{{ exp.description }}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard — Portify AI{% endblock %}
+
+{% block content %}
+<section class="app-page">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1>Welcome, {{ request.user.first_name|default:request.user.username }}</h1>
+        <p>Manage, customize, preview, export, and publish your portfolios from one workspace.</p>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+        <span class="badge {% if profile.is_premium %}badge-premium{% else %}badge-free{% endif %}">
+          {{ profile.get_plan_display }} Plan
+        </span>
+        {% if can_create %}
+          <a href="{% url 'portfolios:create' %}" class="btn btn-primary">+ Create New Portfolio</a>
+        {% else %}
+          <a href="{% url 'pricing' %}" class="btn btn-secondary">Free Limit Reached (1/1)</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">My Portfolios</div>
+        <div class="stat-value">{{ portfolios|length }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Published Live</div>
+        <div class="stat-value">{{ published_count }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Plan Capacity</div>
+        <div class="stat-value">{% if profile.is_premium %}Unlimited{% else %}{{ portfolios|length }} / 1{% endif %}</div>
+      </div>
+    </div>
+
+    {% if portfolios %}
+      <div class="portfolio-grid">
+        {% for p in portfolios %}
+          <article class="p-card">
+            <div class="p-card-head">
+              <div>
+                <h2 class="p-card-title">{{ p.title }}</h2>
+                <div class="p-card-meta">{{ p.template_meta.name }} &bull; Updated {{ p.updated_at|date:"M j, Y" }}</div>
+              </div>
+              <span class="badge {% if p.is_published %}badge-published{% else %}badge-draft{% endif %}">
+                {% if p.is_published %}Published{% else %}Draft{% endif %}
+              </span>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600;color:var(--ink-secondary);margin-bottom:0.35rem;">
+                <span>Profile Completeness</span>
+                <span>{{ p.completion }}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:{{ p.completion }}%;"></div>
+              </div>
+            </div>
+
+            <div class="public-url-box">
+              <code title="{{ p.public_url }}">{{ p.public_url }}</code>
+              {% if p.is_published %}
+                <button type="button" class="btn btn-secondary btn-sm" data-copy="{{ p.public_url }}">Copy</button>
+                <a href="{{ p.public_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Open &#8599;</a>
+              {% else %}
+                <span style="font-size:0.74rem;color:var(--ink-muted);white-space:nowrap;">Private until published</span>
+              {% endif %}
+            </div>
+
+            <div class="p-card-actions">
+              <a href="{% url 'portfolios:questionnaire' pk=p.pk %}" class="btn btn-secondary btn-sm">Edit Details</a>
+              <a href="{% url 'portfolios:editor' pk=p.pk %}" class="btn btn-primary btn-sm">Design &amp; Live Preview</a>
+              <a href="{% url 'portfolios:preview' pk=p.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Preview &#8599;</a>
+              <a href="{% url 'portfolios:export' pk=p.pk %}" class="btn btn-secondary btn-sm">Export ZIP</a>
+              <form method="post" action="{% url 'portfolios:toggle_publish' pk=p.pk %}" style="margin:0;">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="dashboard">
+                <button type="submit" class="btn {% if p.is_published %}btn-secondary{% else %}btn-dark{% endif %} btn-sm">
+                  {% if p.is_published %}Unpublish{% else %}Publish{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{% url 'portfolios:delete' pk=p.pk %}" data-confirm="Permanently delete '{{ p.title|escapejs }}'? This cannot be undone." style="margin:0 0 0 auto;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>Create your first portfolio</h2>
+        <p>Answer a few guided questions about your skills, projects, and education—Portify AI will generate a responsive portfolio website automatically without fabricating any details.</p>
+        <a href="{% url 'portfolios:create' %}" class="btn btn-primary btn-lg">+ Create My Portfolio</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In — Portify AI{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="lead">Sign in to manage, edit, preview, and publish your portfolios.</p>
+
+    {% if form.non_field_errors %}
+      <div class="notice-box" style="background:var(--danger-bg);border-color:#fecaca;color:#991b1b;margin-bottom:1rem;">
+        {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="form-stack" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}
+            <span class="form-error">{{ error }}</span>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:0.5rem;">Sign In</button>
+    </form>
+
+    <p style="text-align:center;font-size:0.9rem;color:var(--ink-secondary);margin:1.35rem 0 0;">
+      New to Portify AI?
+      <a href="{% url 'accounts:register' %}" style="color:var(--primary);font-weight:700;">Create a free account</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

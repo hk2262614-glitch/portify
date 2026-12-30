@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account — Portify AI{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-card">
+    <h1>Create your account</h1>
+    <p class="lead">Start building your professional portfolio on the Free plan. No credit card required.</p>
+
+    {% if form.non_field_errors %}
+      <div class="notice-box" style="background:var(--danger-bg);border-color:#fecaca;color:#991b1b;margin-bottom:1rem;">
+        {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="form-stack" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}
+            <span class="form-hint">{{ field.help_text|safe }}</span>
+          {% endif %}
+          {% for error in field.errors %}
+            <span class="form-error">{{ error }}</span>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:0.5rem;">Create Free Account</button>
+    </form>
+
+    <p style="text-align:center;font-size:0.9rem;color:var(--ink-secondary);margin:1.35rem 0 0;">
+      Already have an account?
+      <a href="{% url 'accounts:login' %}" style="color:var(--primary);font-weight:700;">Log in</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

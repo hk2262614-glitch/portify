@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="{{ css_href }}">
+  <style id="pf-dynamic-vars">
+    :root {
+      --pf-accent: {{ accent_primary }};
+      --pf-accent-2: {{ accent_secondary }};
+      --pf-accent-soft: {{ accent_soft }};
+      --pf-font-heading: {{ heading_font|safe }};
+      --pf-font-body: {{ body_font|safe }};
+    }
+  </style>
+</head>
+<body class="pf-tpl-{{ template_key }} pf-layout-{{ layout_key }}{% if is_export %} js-animate{% endif %}">
+  <nav class="pf-nav" aria-label="Portfolio navigation">
+    <div class="pf-container pf-nav-inner">
+      <a href="#top" class="pf-brand">
+        <span class="pf-brand-dot" aria-hidden="true"></span>
+        <span>{{ display_name }}</span>
+      </a>
+      <button type="button" class="pf-nav-toggle" data-pf-nav-toggle aria-expanded="false" aria-label="Toggle menu">&#9776;</button>
+      <div class="pf-nav-links" data-pf-nav-links>
+        {% for item in active_nav_sections %}
+          <a href="#sec-{{ item.key }}">{{ item.label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </nav>
+
+  <header id="top" class="pf-hero">
+    <div class="pf-container pf-hero-inner">
+      <div class="pf-avatar-wrap">
+        {% if profile_image_url %}
+          <img src="{{ profile_image_url }}" alt="{{ display_name }}">
+        {% else %}
+          <span>{{ initials }}</span>
+        {% endif %}
+      </div>
+      <div>
+        {% if location %}
+          <span class="pf-eyebrow">{{ location }}</span>
+        {% endif %}
+        <h1 id="pf-hero-headline">{{ hero_headline }}</h1>
+        {% if hero_subheadline or is_preview %}
+          <p id="pf-hero-subheadline" class="pf-subtitle">{{ hero_subheadline }}</p>
+        {% endif %}
+        <div class="pf-hero-actions">
+          {% if section_visibility.projects %}
+            <a href="#sec-projects" class="pf-btn pf-btn-primary">View Projects</a>
+          {% endif %}
+          {% if section_visibility.contact %}
+            <a href="#sec-contact" class="pf-btn">Contact</a>
+          {% endif %}
+          {% for link in social_links %}
+            <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="pf-btn">{{ link.label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="pf-sections-root">
+    {% for sec in section_order %}
+      {% if sec == 'about' %}
+        {% include 'portfolios/partials/about.html' %}
+      {% elif sec == 'skills' %}
+        {% include 'portfolios/partials/skills.html' %}
+      {% elif sec == 'projects' %}
+        {% include 'portfolios/partials/projects.html' %}
+      {% elif sec == 'experience' %}
+        {% include 'portfolios/partials/experience.html' %}
+      {% elif sec == 'education' %}
+        {% include 'portfolios/partials/education.html' %}
+      {% elif sec == 'certifications' %}
+        {% include 'portfolios/partials/certifications.html' %}
+      {% elif sec == 'achievements' %}
+        {% include 'portfolios/partials/achievements.html' %}
+      {% elif sec == 'contact' %}
+        {% include 'portfolios/partials/contact.html' %}
+      {% endif %}
+    {% endfor %}
+
+    {% if is_preview and not active_nav_sections %}
+      <section class="pf-section">
+        <div class="pf-container">
+          <div class="pf-empty-notice">
+            Your portfolio does not contain any populated sections yet. Complete the guided questionnaire to add your real bio, skills, projects, education, or experience—Portify AI never invents placeholder career history.
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  </main>
+
+  <footer class="pf-footer">
+    <div class="pf-container">
+      <p>&copy; {% now "Y" %} {{ display_name }}.</p>
+    </div>
+  </footer>
+
+  {% if is_export and js_href %}
+    <script src="{{ js_href }}"></script>
+  {% endif %}
+
+  {% if is_preview %}
+  <script>
+    // Safe same-origin live preview sync from Portify AI Editor
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (!event.data || event.data.type !== 'portify:update') return;
+      const p = event.data.payload || {};
+
+      if (p.template_key) {
+        document.body.className = `pf-tpl-${p.template_key} pf-layout-${p.layout_choice || 'standard'}`;
+      }
+      const rootStyle = document.documentElement.style;
+      if (p.accent_primary) rootStyle.setProperty('--pf-accent', p.accent_primary);
+      if (p.accent_secondary) rootStyle.setProperty('--pf-accent-2', p.accent_secondary);
+      if (p.heading_font) rootStyle.setProperty('--pf-font-heading', p.heading_font);
+      if (p.body_font) rootStyle.setProperty('--pf-font-body', p.body_font);
+
+      if (typeof p.hero_headline === 'string') {
+        const el = document.getElementById('pf-hero-headline');
+        if (el) el.textContent = p.hero_headline.trim() || "{{ display_name|escapejs }}";
+      }
+      if (typeof p.hero_subheadline === 'string') {
+        const el = document.getElementById('pf-hero-subheadline');
+        if (el) el.textContent = p.hero_subheadline.trim();
+      }
+      if (typeof p.about_content === 'string') {
+        const el = document.getElementById('pf-about-text');
+        if (el && p.about_content.trim()) el.textContent = p.about_content.trim();
+      }
+      if (typeof p.contact_heading === 'string') {
+        const el = document.getElementById('pf-contact-heading');
+        if (el) el.textContent = p.contact_heading.trim() || "Let's Connect";
+      }
+      if (typeof p.contact_note === 'string') {
+        const el = document.getElementById('pf-contact-note');
+        if (el) el.textContent = p.contact_note.trim();
+      }
+
+      if (Array.isArray(p.section_order)) {
+        const root = document.getElementById('pf-sections-root');
+        if (root) {
+          p.section_order.forEach((key) => {
+            const node = document.getElementById(`sec-${key}`);
+            if (node) root.appendChild(node);
+          });
+        }
+      }
+    });
+  </script>
+  {% endif %}
+</body>
+</html>

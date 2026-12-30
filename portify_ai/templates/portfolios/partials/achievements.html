@@ -1,0 +1,20 @@
+{% if section_visibility.achievements %}
+<section id="sec-achievements" class="pf-section pf-reveal">
+  <div class="pf-container">
+    <h2 class="pf-section-title">Achievements</h2>
+    <div class="pf-grid-2">
+      {% for ach in achievements %}
+        <article class="pf-card">
+          <div class="pf-timeline-head">
+            <h3>{{ ach.title }}</h3>
+            {% if ach.year %}<span class="pf-duration">{{ ach.year }}</span>{% endif %}
+          </div>
+          {% if ach.description %}
+            <p class="pf-timeline-body">{{ ach.description }}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

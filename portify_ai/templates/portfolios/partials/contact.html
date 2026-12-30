@@ -1,0 +1,48 @@
+{% if section_visibility.contact %}
+<section id="sec-contact" class="pf-section pf-reveal">
+  <div class="pf-container">
+    <h2 id="pf-contact-heading" class="pf-section-title">{{ contact_heading }}</h2>
+    <div class="pf-card pf-contact-grid">
+      <div>
+        {% if contact_note %}
+          <p id="pf-contact-note" class="pf-prose" style="margin-bottom:0.8rem;">{{ contact_note }}</p>
+        {% elif is_preview %}
+          <p id="pf-contact-note" class="pf-prose" style="margin-bottom:0.8rem;"></p>
+        {% endif %}
+        {% if contact_preferences %}
+          <div class="pf-meta-label">Contact Preferences</div>
+          <p style="margin:0 0 1rem;color:var(--pf-muted);font-size:0.94rem;">{{ contact_preferences }}</p>
+        {% endif %}
+        {% if social_links %}
+          <div class="pf-hero-actions" style="justify-content:flex-start;">
+            {% for link in social_links %}
+              <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="pf-btn">{{ link.label }} &#8599;</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="pf-contact-list">
+        {% if public_email %}
+          <div class="pf-contact-item">
+            <span>Email</span>
+            <a href="mailto:{{ public_email }}" class="pf-link">{{ public_email }}</a>
+          </div>
+        {% endif %}
+        {% if public_phone %}
+          <div class="pf-contact-item">
+            <span>Phone</span>
+            <a href="tel:{{ public_phone }}" class="pf-link">{{ public_phone }}</a>
+          </div>
+        {% endif %}
+        {% if location %}
+          <div class="pf-contact-item">
+            <span>Location</span>
+            <strong>{{ location }}</strong>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}

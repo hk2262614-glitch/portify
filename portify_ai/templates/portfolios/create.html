@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Portfolio — Portify AI{% endblock %}
+
+{% block content %}
+<section class="app-page">
+  <div class="container" style="max-width:860px;">
+    <div class="page-header">
+      <div>
+        <h1>Create a new portfolio</h1>
+        <p>Give your portfolio a workspace name and pick a starting template (you can change it anytime).</p>
+      </div>
+      <a href="{% url 'portfolios:dashboard' %}" class="btn btn-secondary btn-sm">&larr; Back to Dashboard</a>
+    </div>
+
+    <form method="post" class="card form-stack" style="gap:1.5rem;">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="portfolio-title">Portfolio Name (internal label)</label>
+        <input id="portfolio-title" type="text" name="title" class="form-input" maxlength="140" value="My Portfolio" placeholder="e.g., Software Engineer Portfolio 2026" required>
+        <span class="form-hint">This name helps you identify it on your dashboard.</span>
+      </div>
+
+      <div class="form-group">
+        <label>Choose Starting Template</label>
+        <div class="picker-grid">
+          {% for tpl in templates %}
+            <label class="picker-card {% if selected_template == tpl.key %}selected{% endif %} {% if tpl.is_premium and not is_premium %}locked{% endif %}">
+              <input type="radio" name="template_key" value="{{ tpl.key }}" {% if selected_template == tpl.key %}checked{% endif %} {% if tpl.is_premium and not is_premium %}disabled{% endif %}>
+              <div class="tpl-mockup tpl-mockup-{{ tpl.key }}" style="height:120px;" aria-hidden="true">
+                <div class="mock-top">
+                  <span style="width:14px;height:14px;border-radius:4px;background:{{ tpl.accent }};"></span>
+                  <div class="mock-nav-dots"><span></span><span></span></div>
+                </div>
+                <div>
+                  <div class="mock-hero-bar"></div>
+                  <div class="mock-hero-sub" style="background:{{ tpl.accent }};"></div>
+                </div>
+              </div>
+              <div style="padding:0.9rem 1rem;background:#fff;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
+                  <strong style="font-size:0.95rem;">{{ tpl.name }}</strong>
+                  <span class="badge {% if tpl.is_premium %}badge-premium{% else %}badge-free{% endif %}">
+                    {% if tpl.is_premium and not is_premium %}Premium Locked{% else %}{{ tpl.badge }}{% endif %}
+                  </span>
+                </div>
+                <span style="font-size:0.82rem;color:var(--ink-secondary);">{{ tpl.tagline }}</span>
+              </div>
+            </label>
+          {% endfor %}
+        </div>
+        {% if not is_premium %}
+          <span class="form-hint">Premium templates remain locked until a payment gateway is configured.</span>
+        {% endif %}
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:0.75rem;">
+        <a href="{% url 'portfolios:dashboard' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">Continue to Questionnaire &rarr;</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

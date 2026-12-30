@@ -1,0 +1,458 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Portfolio Questionnaire — {{ portfolio.title }} | Portify AI{% endblock %}
+
+{% block content %}
+<section class="app-page">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1>{{ portfolio.title }}</h1>
+        <p>Answer each step truthfully—Portify AI never invents experience, skills, or achievements.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+        <span id="autosave-status" class="autosave-pill saved">Autosave ready</span>
+        <a href="{% url 'portfolios:editor' pk=portfolio.pk %}" class="btn btn-primary btn-sm">Design &amp; Live Preview &rarr;</a>
+        <a href="{% url 'portfolios:dashboard' %}" class="btn btn-secondary btn-sm">Dashboard</a>
+      </div>
+    </div>
+
+    <div class="wizard-layout">
+      <!-- Progress Stepper Sidebar -->
+      <aside class="stepper-card" aria-label="Questionnaire steps">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;font-weight:700;color:var(--ink-secondary);margin-bottom:0.4rem;">
+          <span>Progress</span>
+          <span id="completion-label">{{ completion }}% complete</span>
+        </div>
+        <div class="progress-track">
+          <div id="completion-bar" class="progress-fill" style="width:{{ completion }}%;"></div>
+        </div>
+
+        <ul class="stepper-list">
+          {% for step in steps %}
+            <li>
+              <button type="button" class="stepper-btn {% if step.num == initial_step %}active{% endif %}" data-go-step="{{ step.num }}">
+                <span class="stepper-num">{{ step.num }}</span>
+                <span>
+                  <span class="stepper-title">{{ step.title }}</span>
+                  <span class="stepper-sub">{{ step.subtitle }}</span>
+                </span>
+              </button>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <a href="{% url 'portfolios:editor' pk=portfolio.pk %}" class="btn btn-dark btn-sm btn-block">Generate &amp; Preview</a>
+      </aside>
+
+      <!-- Wizard Main Panels -->
+      <div class="wizard-panel">
+        <!-- Step 1: Personal Information -->
+        <section class="step-pane {% if initial_step == 1 %}active{% endif %}" data-step="1">
+          <div class="step-heading">
+            <h2>Step 1: Personal Information</h2>
+            <p>Core details displayed in your portfolio hero and contact section.</p>
+          </div>
+
+          <div class="form-stack">
+            <div class="avatar-uploader">
+              <div id="avatar-preview" class="avatar-preview">
+                {% if portfolio.profile_image %}
+                  <img src="{{ portfolio.profile_image.url }}" alt="Profile preview">
+                {% else %}
+                  {{ portfolio.full_name|slice:":1"|upper|default:"P" }}
+                {% endif %}
+              </div>
+              <div style="flex:1;">
+                <strong style="display:block;font-size:0.92rem;margin-bottom:0.2rem;">Profile Picture (optional)</strong>
+                <p style="margin:0 0 0.55rem;font-size:0.8rem;color:var(--ink-muted);">JPG, PNG, or WebP up to 2 MB. Validated server-side.</p>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                  <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                    Upload Photo
+                    <input id="avatar-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="sr-only">
+                  </label>
+                  <button type="button" id="remove-avatar-btn" class="btn btn-danger btn-sm" {% if not portfolio.profile_image %}style="display:none;"{% endif %}>Remove</button>
+                </div>
+                <div id="avatar-error" class="form-error" style="margin-top:0.35rem;"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-title">Portfolio Workspace Name</label>
+              <input id="f-title" type="text" class="form-input" data-autosave="title" value="{{ portfolio.title }}" maxlength="140">
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="f-full-name">Full Name</label>
+                <input id="f-full-name" type="text" class="form-input" data-autosave="full_name" value="{{ portfolio.full_name }}" placeholder="Your full name">
+              </div>
+              <div class="form-group">
+                <label for="f-prof-title">Professional Title</label>
+                <input id="f-prof-title" type="text" class="form-input" data-autosave="professional_title" value="{{ portfolio.professional_title }}" placeholder="e.g., Full-Stack Developer / CS Student">
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="f-location">Location</label>
+                <input id="f-location" type="text" class="form-input" data-autosave="location" value="{{ portfolio.location }}" placeholder="City, Country">
+              </div>
+              <div class="form-group">
+                <label for="f-email">Contact Email</label>
+                <input id="f-email" type="email" class="form-input" data-autosave="contact_email" value="{{ portfolio.contact_email }}" placeholder="you@example.com">
+                <span class="form-error" data-field-error="contact_email"></span>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="f-phone">Phone (optional)</label>
+                <input id="f-phone" type="tel" class="form-input" data-autosave="phone" value="{{ portfolio.phone }}" placeholder="Hidden publicly unless enabled">
+                <span class="form-hint">Kept private by default on public URLs.</span>
+              </div>
+              <div class="form-group" style="justify-content:flex-end;">
+                <div class="toggle-row">
+                  <label for="f-show-phone">Show phone on public site<small>Opt-in privacy control</small></label>
+                  <input id="f-show-phone" type="checkbox" data-autosave="show_phone_publicly" {% if portfolio.show_phone_publicly %}checked{% endif %}>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-bio">Short Biography</label>
+              <textarea id="f-bio" class="form-textarea" rows="4" data-autosave="short_bio" placeholder="Write a concise, authentic summary of who you are and what you build.">{{ portfolio.short_bio }}</textarea>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <span></span>
+            <button type="button" class="btn btn-primary" data-next-step="2">Next: Education &rarr;</button>
+          </div>
+        </section>
+
+        <!-- Step 2: Education -->
+        <section class="step-pane {% if initial_step == 2 %}active{% endif %}" data-step="2">
+          <div class="step-heading">
+            <h2>Step 2: Education</h2>
+            <p>Add colleges, universities, degrees, departments, graduation years, and academic honors.</p>
+          </div>
+
+          <form id="education-form" class="subform-box" data-add-label="Add Education">
+            <h3>Add / Edit Education</h3>
+            <div class="form-stack">
+              <div class="form-group">
+                <label>College or University *</label>
+                <input type="text" name="institution" class="form-input" placeholder="e.g., National Institute of Technology" required>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Degree</label>
+                  <input type="text" name="degree" class="form-input" placeholder="e.g., B.Tech / B.Sc / M.S.">
+                </div>
+                <div class="form-group">
+                  <label>Department / Major</label>
+                  <input type="text" name="department" class="form-input" placeholder="e.g., Computer Science">
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Graduation Year</label>
+                  <input type="text" name="graduation_year" class="form-input" placeholder="e.g., 2026">
+                </div>
+                <div class="form-group">
+                  <label>Academic Achievements</label>
+                  <input type="text" name="academic_achievements" class="form-input" placeholder="e.g., GPA, Dean's List, coursework">
+                </div>
+              </div>
+              <div class="form-error"></div>
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Add Education</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cancel-edit style="display:none;">Cancel Edit</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="education-list" class="item-list"></div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-secondary" data-prev-step="1">&larr; Previous</button>
+            <button type="button" class="btn btn-primary" data-next-step="3">Next: Skills &rarr;</button>
+          </div>
+        </section>
+
+        <!-- Step 3: Skills -->
+        <section class="step-pane {% if initial_step == 3 %}active{% endif %}" data-step="3">
+          <div class="step-heading">
+            <h2>Step 3: Skills</h2>
+            <p>Enter skills separated by commas. Empty categories are automatically hidden.</p>
+          </div>
+
+          <div class="form-stack">
+            <div class="form-group">
+              <label for="f-langs">Programming Languages</label>
+              <input id="f-langs" type="text" class="form-input" data-autosave="programming_languages" value="{{ portfolio.programming_languages }}" placeholder="e.g., Python, JavaScript, SQL, C++">
+            </div>
+            <div class="form-group">
+              <label for="f-frameworks">Frameworks &amp; Libraries</label>
+              <input id="f-frameworks" type="text" class="form-input" data-autosave="frameworks" value="{{ portfolio.frameworks }}" placeholder="e.g., Django, React, Flask, PyTorch">
+            </div>
+            <div class="form-group">
+              <label for="f-tools">Tools &amp; Platforms</label>
+              <input id="f-tools" type="text" class="form-input" data-autosave="tools" value="{{ portfolio.tools }}" placeholder="e.g., Git, MySQL, Docker, Linux, Figma">
+            </div>
+            <div class="form-group">
+              <label for="f-tech">Technical Skills</label>
+              <input id="f-tech" type="text" class="form-input" data-autosave="technical_skills" value="{{ portfolio.technical_skills }}" placeholder="e.g., REST APIs, Database Design, Testing, ML Pipelines">
+            </div>
+            <div class="form-group">
+              <label for="f-soft">Soft Skills</label>
+              <input id="f-soft" type="text" class="form-input" data-autosave="soft_skills" value="{{ portfolio.soft_skills }}" placeholder="e.g., Communication, Problem Solving, Collaboration">
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-secondary" data-prev-step="2">&larr; Previous</button>
+            <button type="button" class="btn btn-primary" data-next-step="4">Next: Projects &rarr;</button>
+          </div>
+        </section>
+
+        <!-- Step 4: Projects -->
+        <section class="step-pane {% if initial_step == 4 %}active{% endif %}" data-step="4">
+          <div class="step-heading">
+            <h2>Step 4: Projects</h2>
+            <p>Add as many real projects as you want to showcase.</p>
+          </div>
+
+          <form id="project-form" class="subform-box" data-add-label="Add Project">
+            <h3>Add / Edit Project</h3>
+            <div class="form-stack">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Project Name *</label>
+                  <input type="text" name="name" class="form-input" placeholder="e.g., Expense Tracker Web App" required>
+                </div>
+                <div class="form-group">
+                  <label>Technologies Used</label>
+                  <input type="text" name="technologies" class="form-input" placeholder="e.g., Python, Django, MySQL, JS">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Project Description</label>
+                <textarea name="description" class="form-textarea" rows="3" placeholder="What problem does it solve and what did you build?"></textarea>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>GitHub URL</label>
+                  <input type="url" name="github_url" class="form-input" placeholder="https://github.com/username/repo">
+                </div>
+                <div class="form-group">
+                  <label>Live Demo URL</label>
+                  <input type="url" name="live_demo_url" class="form-input" placeholder="https://your-demo.example.com">
+                </div>
+              </div>
+              <div class="form-error"></div>
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Add Project</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cancel-edit style="display:none;">Cancel Edit</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="project-list" class="item-list"></div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-secondary" data-prev-step="3">&larr; Previous</button>
+            <button type="button" class="btn btn-primary" data-next-step="5">Next: Experience &rarr;</button>
+          </div>
+        </section>
+
+        <!-- Step 5: Experience, Certifications & Achievements -->
+        <section class="step-pane {% if initial_step == 5 %}active{% endif %}" data-step="5">
+          <div class="step-heading">
+            <h2>Step 5: Experience, Certifications &amp; Achievements</h2>
+            <p>Add internships, work roles, verified certifications, and honors. Skip anything that does not apply.</p>
+          </div>
+
+          <h3 style="margin:0 0 0.75rem;font-size:1.1rem;">Internships &amp; Work Experience</h3>
+          <form id="experience-form" class="subform-box" data-add-label="Add Experience">
+            <div class="form-stack">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Entry Type</label>
+                  <select name="entry_type" class="form-select">
+                    <option value="work">Work Experience</option>
+                    <option value="internship">Internship</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Role / Position *</label>
+                  <input type="text" name="role" class="form-input" placeholder="e.g., Backend Developer Intern" required>
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Organization / Company</label>
+                  <input type="text" name="organization" class="form-input" placeholder="Company or lab name">
+                </div>
+                <div class="form-group">
+                  <label>Duration</label>
+                  <input type="text" name="duration" class="form-input" placeholder="e.g., Jun 2025 – Aug 2025">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Location (optional)</label>
+                <input type="text" name="location" class="form-input" placeholder="e.g., Remote / Bengaluru">
+              </div>
+              <div class="form-group">
+                <label>Key Contributions</label>
+                <textarea name="description" class="form-textarea" rows="3" placeholder="Describe your real responsibilities and outcomes."></textarea>
+              </div>
+              <div class="form-error"></div>
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Add Experience</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cancel-edit style="display:none;">Cancel Edit</button>
+              </div>
+            </div>
+          </form>
+          <div id="experience-list" class="item-list"></div>
+
+          <h3 style="margin:2rem 0 0.75rem;font-size:1.1rem;">Certifications</h3>
+          <form id="certification-form" class="subform-box" data-add-label="Add Certification">
+            <div class="form-stack">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Certification Name *</label>
+                  <input type="text" name="name" class="form-input" placeholder="e.g., AWS Cloud Practitioner" required>
+                </div>
+                <div class="form-group">
+                  <label>Issuing Organization</label>
+                  <input type="text" name="issuer" class="form-input" placeholder="e.g., Amazon Web Services">
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Year</label>
+                  <input type="text" name="year" class="form-input" placeholder="e.g., 2025">
+                </div>
+                <div class="form-group">
+                  <label>Credential URL (optional)</label>
+                  <input type="url" name="credential_url" class="form-input" placeholder="https://...">
+                </div>
+              </div>
+              <div class="form-error"></div>
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Add Certification</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cancel-edit style="display:none;">Cancel Edit</button>
+              </div>
+            </div>
+          </form>
+          <div id="certification-list" class="item-list"></div>
+
+          <h3 style="margin:2rem 0 0.75rem;font-size:1.1rem;">Achievements</h3>
+          <form id="achievement-form" class="subform-box" data-add-label="Add Achievement">
+            <div class="form-stack">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Achievement Title *</label>
+                  <input type="text" name="title" class="form-input" placeholder="e.g., Hackathon Finalist" required>
+                </div>
+                <div class="form-group">
+                  <label>Year</label>
+                  <input type="text" name="year" class="form-input" placeholder="e.g., 2025">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" class="form-textarea" rows="2" placeholder="Brief factual note about the recognition."></textarea>
+              </div>
+              <div class="form-error"></div>
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Add Achievement</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cancel-edit style="display:none;">Cancel Edit</button>
+              </div>
+            </div>
+          </form>
+          <div id="achievement-list" class="item-list"></div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-secondary" data-prev-step="4">&larr; Previous</button>
+            <button type="button" class="btn btn-primary" data-next-step="6">Next: Career &amp; Links &rarr;</button>
+          </div>
+        </section>
+
+        <!-- Step 6: Career Information & Social Links -->
+        <section class="step-pane {% if initial_step == 6 %}active{% endif %}" data-step="6">
+          <div class="step-heading">
+            <h2>Step 6: Career Information &amp; Privacy</h2>
+            <p>Finalize your career focus, links, and what appears publicly on your site.</p>
+          </div>
+
+          <div class="form-stack">
+            <div class="form-group">
+              <label for="f-objective">Career Objective</label>
+              <textarea id="f-objective" class="form-textarea" rows="3" data-autosave="career_objective" placeholder="Briefly describe the impact and type of role you are targeting.">{{ portfolio.career_objective }}</textarea>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="f-role">Preferred Job Role</label>
+                <input id="f-role" type="text" class="form-input" data-autosave="preferred_job_role" value="{{ portfolio.preferred_job_role }}" placeholder="e.g., Backend Engineer">
+              </div>
+              <div class="form-group">
+                <label for="f-contact-pref">Contact Preferences</label>
+                <input id="f-contact-pref" type="text" class="form-input" data-autosave="contact_preferences" value="{{ portfolio.contact_preferences }}" placeholder="e.g., Open to email & LinkedIn messages">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="f-interests">Professional Interests</label>
+              <input id="f-interests" type="text" class="form-input" data-autosave="professional_interests" value="{{ portfolio.professional_interests }}" placeholder="e.g., Distributed Systems, Applied AI, Cloud Security">
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="f-github">GitHub URL</label>
+                <input id="f-github" type="url" class="form-input" data-autosave="github_url" value="{{ portfolio.github_url }}" placeholder="https://github.com/username">
+                <span class="form-error" data-field-error="github_url"></span>
+              </div>
+              <div class="form-group">
+                <label for="f-linkedin">LinkedIn URL</label>
+                <input id="f-linkedin" type="url" class="form-input" data-autosave="linkedin_url" value="{{ portfolio.linkedin_url }}" placeholder="https://linkedin.com/in/username">
+                <span class="form-error" data-field-error="linkedin_url"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-website">Personal Website / Blog (optional)</label>
+              <input id="f-website" type="url" class="form-input" data-autosave="website_url" value="{{ portfolio.website_url }}" placeholder="https://yourdomain.com">
+              <span class="form-error" data-field-error="website_url"></span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="toggle-row">
+                <label for="f-show-email-6">Show email publicly<small>Include email on live site &amp; ZIP export</small></label>
+                <input id="f-show-email-6" type="checkbox" data-autosave="show_email_publicly" {% if portfolio.show_email_publicly %}checked{% endif %}>
+              </div>
+              <div class="toggle-row">
+                <label for="f-show-phone-6">Show phone publicly<small>Off by default for privacy</small></label>
+                <input id="f-show-phone-6" type="checkbox" data-autosave="show_phone_publicly" {% if portfolio.show_phone_publicly %}checked{% endif %}>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-secondary" data-prev-step="5">&larr; Previous</button>
+            <button type="button" class="btn btn-primary btn-lg" data-next-step="editor">Generate Portfolio &amp; Open Live Editor &rarr;</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{ initial_data|json_script:"questionnaire-config" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/questionnaire.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% if section_visibility.certifications %}
+<section id="sec-certifications" class="pf-section pf-reveal">
+  <div class="pf-container">
+    <h2 class="pf-section-title">Certifications</h2>
+    <div class="pf-grid-2">
+      {% for cert in certifications %}
+        <article class="pf-card">
+          <h3 style="margin:0 0 0.25rem;font-family:var(--pf-font-heading);font-size:1.06rem;">{{ cert.name }}</h3>
+          <div class="pf-duration" style="margin-bottom:0.45rem;">
+            {{ cert.issuer }}{% if cert.issuer and cert.year %} &bull; {% endif %}{{ cert.year }}
+          </div>
+          {% if cert.credential_url %}
+            <a href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer" class="pf-link">Verify Credential &rarr;</a>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

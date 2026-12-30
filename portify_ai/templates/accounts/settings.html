@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Settings — Portify AI{% endblock %}
+
+{% block content %}
+<section class="app-page">
+  <div class="container" style="max-width:760px;">
+    <div class="page-header">
+      <div>
+        <h1>Account Settings</h1>
+        <p>Manage your private account details and view your current plan tier.</p>
+      </div>
+      <a href="{% url 'portfolios:dashboard' %}" class="btn btn-secondary btn-sm">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="form-stack" style="gap:1.25rem;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+          <div>
+            <h2 style="margin:0 0 0.2rem;font-size:1.15rem;">Subscription Plan</h2>
+            <p style="margin:0;color:var(--ink-secondary);font-size:0.9rem;">
+              Active portfolios: <strong>{{ portfolio_count }}</strong>
+              {% if not profile.is_premium %}/ 1 allowed on Free plan{% else %}(Unlimited on Premium){% endif %}
+            </p>
+          </div>
+          <span class="badge {% if profile.is_premium %}badge-premium{% else %}badge-free{% endif %}">
+            {{ profile.get_plan_display }} Plan
+          </span>
+        </div>
+        <div class="notice-box info">
+          {% if payment_gateway_enabled %}
+            Payment provider configured: {{ payment_provider|default:'Pending verification' }}. Checkout flow is not activated in this build.
+          {% else %}
+            Paid upgrades are disabled until a legitimate payment gateway is configured. No billing data is collected.
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 1rem;font-size:1.15rem;">Private Account Details</h2>
+        <p style="margin:0 0 1.2rem;font-size:0.86rem;color:var(--ink-muted);">
+          Username: <strong>{{ request.user.username }}</strong> (never exposed on public portfolio URLs).
+        </p>
+        <form method="post" class="form-stack">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="form-group">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for err in field.errors %}
+                <span class="form-error">{{ err }}</span>
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <div>
+            <button type="submit" class="btn btn-primary">Save Account Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Live Editor — {{ portfolio.title }} | Portify AI{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="editor-topbar">
+  <div class="editor-topbar-left">
+    <a href="{% url 'portfolios:dashboard' %}" class="btn btn-ghost btn-sm" style="color:#cbd5e1;">&larr; Dashboard</a>
+    <a href="{% url 'portfolios:questionnaire' pk=portfolio.pk %}" class="btn btn-ghost btn-sm" style="color:#cbd5e1;">Edit Questionnaire</a>
+    <span class="editor-title">{{ portfolio.title }}</span>
+    <span id="editor-publish-badge" class="badge {% if portfolio.is_published %}badge-published{% else %}badge-draft{% endif %}">
+      {% if portfolio.is_published %}Published{% else %}Draft{% endif %}
+    </span>
+    <span id="editor-save-status" class="autosave-pill saved">All changes saved</span>
+  </div>
+
+  <div class="editor-topbar-right">
+    <a href="{% url 'portfolios:export' pk=portfolio.pk %}" class="btn btn-secondary btn-sm">Download ZIP</a>
+    <a id="editor-open-live" href="{{ public_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="color:#93c5fd;{% if not portfolio.is_published %}display:none;{% endif %}">Open Live &#8599;</a>
+    <button type="button" id="editor-publish-btn" class="btn btn-sm {% if portfolio.is_published %}btn-secondary{% else %}btn-primary{% endif %}">
+      {% if portfolio.is_published %}Unpublish{% else %}Publish Live{% endif %}
+    </button>
+  </div>
+</div>
+
+<div class="editor-shell">
+  <!-- Left Customization Sidebar -->
+  <aside class="editor-sidebar" aria-label="Portfolio customization panel">
+    <div class="editor-tabs" role="tablist">
+      <button type="button" class="editor-tab active" data-tab="design" role="tab">Design</button>
+      <button type="button" class="editor-tab" data-tab="content" role="tab">Content</button>
+      <button type="button" class="editor-tab" data-tab="publish" role="tab">Sections &amp; Publish</button>
+    </div>
+
+    <!-- Tab 1: Design -->
+    <div class="editor-pane active" data-pane="design">
+      <div class="form-group">
+        <label>Template</label>
+        <div class="mini-tpl-list">
+          {% for tpl in templates %}
+            <button
+              type="button"
+              class="mini-tpl-btn {% if portfolio.template_key == tpl.key %}active{% endif %}"
+              data-template-key="{{ tpl.key }}"
+              data-premium="{% if tpl.is_premium %}true{% else %}false{% endif %}"
+            >
+              <div class="mini-tpl-swatch" style="background:linear-gradient(135deg, {{ tpl.surface }}, {{ tpl.accent }});border:1px solid #cbd5e1;"></div>
+              <strong>{{ tpl.name }}</strong>
+              <span class="badge {% if tpl.is_premium %}badge-premium{% else %}badge-free{% endif %}" style="font-size:0.65rem;padding:0.12rem 0.45rem;">
+                {% if tpl.is_premium and not profile.is_premium %}Premium{% else %}{{ tpl.badge }}{% endif %}
+              </span>
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Color Theme</label>
+        <div class="swatch-grid">
+          {% for key, theme in themes.items %}
+            <button
+              type="button"
+              class="swatch-btn {% if portfolio.color_theme == key and not portfolio.custom_accent_color %}active{% endif %}"
+              data-color-theme="{{ key }}"
+              title="{{ theme.label }}"
+              aria-label="{{ theme.label }}"
+              style="background:linear-gradient(135deg, {{ theme.primary }}, {{ theme.secondary }});"
+            ></button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="editor-custom-hex">Custom Accent Hex {% if not profile.is_premium %}<span class="badge badge-premium">Premium</span>{% endif %}</label>
+        <input id="editor-custom-hex" type="text" class="form-input" value="{{ portfolio.custom_accent_color }}" placeholder="#4f46e5" {% if not profile.is_premium %}disabled{% endif %}>
+        <span class="form-hint">{% if profile.is_premium %}Enter a 6-digit hex color.{% else %}Custom hex colors unlock with Premium.{% endif %}</span>
+      </div>
+
+      <div class="form-group">
+        <label for="editor-font">Typography</label>
+        <select id="editor-font" class="form-select" data-editor-field="font_choice">
+          {% for key, font in fonts.items %}
+            <option value="{{ key }}" {% if portfolio.font_choice == key %}selected{% endif %}>{{ font.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="editor-layout">Layout Style</label>
+        <select id="editor-layout" class="form-select" data-editor-field="layout_choice">
+          {% for key, layout in layouts.items %}
+            <option value="{{ key }}" {% if portfolio.layout_choice == key %}selected{% endif %}>{{ layout.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Tab 2: Content Overrides -->
+    <div class="editor-pane" data-pane="content">
+      <div class="notice-box">
+        Edit any generated headline or summary below. Empty fields fall back to your questionnaire answers. To edit Education, Projects, Experience, or Skills, open <a href="{% url 'portfolios:questionnaire' pk=portfolio.pk %}" style="color:var(--primary);font-weight:700;">Questionnaire</a>.
+      </div>
+
+      <div class="form-group">
+        <label for="ed-hero-headline">Hero Headline</label>
+        <input id="ed-hero-headline" type="text" class="form-input" data-editor-field="hero_headline" value="{{ portfolio.hero_headline }}" placeholder="{{ portfolio.full_name|default:portfolio.title }}">
+      </div>
+
+      <div class="form-group">
+        <label for="ed-hero-sub">Hero Subheadline / Role</label>
+        <input id="ed-hero-sub" type="text" class="form-input" data-editor-field="hero_subheadline" value="{{ portfolio.hero_subheadline }}" placeholder="{{ portfolio.professional_title|default:'Your professional title' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="ed-about">About Section Text</label>
+        <textarea id="ed-about" class="form-textarea" rows="5" data-editor-field="about_content" placeholder="Override your short biography here if desired.">{{ portfolio.about_content }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="ed-contact-head">Contact Heading</label>
+        <input id="ed-contact-head" type="text" class="form-input" data-editor-field="contact_heading" value="{{ portfolio.contact_heading }}" placeholder="Let's Connect">
+      </div>
+
+      <div class="form-group">
+        <label for="ed-contact-note">Contact Note</label>
+        <textarea id="ed-contact-note" class="form-textarea" rows="3" data-editor-field="contact_note" placeholder="Optional short call-to-action message.">{{ portfolio.contact_note }}</textarea>
+      </div>
+
+      <div class="toggle-row">
+        <label for="ed-show-email">Display email publicly<small>Syncs to preview, live URL &amp; ZIP</small></label>
+        <input id="ed-show-email" type="checkbox" data-editor-field="show_email_publicly" data-reload-preview="true" {% if portfolio.show_email_publicly %}checked{% endif %}>
+      </div>
+
+      <div class="toggle-row">
+        <label for="ed-show-phone">Display phone publicly<small>Off by default for privacy</small></label>
+        <input id="ed-show-phone" type="checkbox" data-editor-field="show_phone_publicly" data-reload-preview="true" {% if portfolio.show_phone_publicly %}checked{% endif %}>
+      </div>
+    </div>
+
+    <!-- Tab 3: Section Ordering & Publishing -->
+    <div class="editor-pane" data-pane="publish">
+      <div class="form-group">
+        <label>Reorder Sections (drag or use arrows)</label>
+        <ul id="section-reorder-list" class="reorder-list">
+          {% for sec in section_items %}
+            <li class="reorder-item" draggable="true" data-section="{{ sec.key }}">
+              <span>&#9776; {{ sec.label }}</span>
+              <span class="reorder-btns">
+                <button type="button" class="icon-btn" data-move="up" title="Move up" aria-label="Move {{ sec.label }} up">&uarr;</button>
+                <button type="button" class="icon-btn" data-move="down" title="Move down" aria-label="Move {{ sec.label }} down">&darr;</button>
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="form-group">
+        <label for="editor-slug">Public URL Slug</label>
+        <input id="editor-slug" type="text" class="form-input" data-editor-field="slug" value="{{ portfolio.slug }}">
+        <span class="form-hint">Hosted live at <code>/p/&lt;slug&gt;/</code> when published.</span>
+      </div>
+
+      <div class="public-url-box">
+        <code id="editor-public-url">{{ public_url }}</code>
+        <button type="button" id="editor-copy-link" class="btn btn-secondary btn-sm" data-copy="{{ public_url }}">Copy</button>
+      </div>
+
+      <div class="form-group">
+        <label for="ed-domain">Custom Domain {% if not profile.is_premium %}<span class="badge badge-premium">Premium</span>{% endif %}</label>
+        <input id="ed-domain" type="text" class="form-input" data-editor-field="custom_domain" value="{{ portfolio.custom_domain }}" placeholder="portfolio.yourdomain.com" {% if not profile.is_premium %}disabled{% endif %}>
+        <span class="form-hint">External custom domains require DNS setup or deploying the exported ZIP to Netlify / Vercel / GitHub Pages.</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Live Preview Stage -->
+  <section class="preview-stage" aria-label="Live portfolio preview">
+    <div class="preview-toolbar">
+      <div class="device-toggle" role="group" aria-label="Preview viewport mode">
+        <button type="button" class="device-btn active" data-device="desktop">Desktop</button>
+        <button type="button" class="device-btn" data-device="mobile">Mobile (390px)</button>
+      </div>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="button" id="editor-refresh-preview" class="btn btn-secondary btn-sm">Refresh Preview</button>
+        <a href="{% url 'portfolios:preview' pk=portfolio.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Full Tab &#8599;</a>
+      </div>
+    </div>
+
+    <div class="preview-canvas">
+      <div id="preview-frame-wrap" class="preview-frame-wrap">
+        <iframe id="preview-iframe" class="preview-iframe" src="{% url 'portfolios:preview' pk=portfolio.pk %}" title="Live portfolio preview"></iframe>
+      </div>
+    </div>
+  </section>
+</div>
+
+{{ editor_config|json_script:"editor-config" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/editor.js' %}"></script>
+{% endblock %}

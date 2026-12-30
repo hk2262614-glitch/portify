@@ -1,0 +1,41 @@
+{% if section_visibility.about %}
+<section id="sec-about" class="pf-section pf-reveal">
+  <div class="pf-container">
+    <h2 class="pf-section-title">About</h2>
+    <div class="pf-card">
+      {% if about_text %}
+        <p id="pf-about-text" class="pf-prose">{{ about_text }}</p>
+      {% elif is_preview %}
+        <p id="pf-about-text" class="pf-prose"></p>
+      {% endif %}
+
+      {% if career_objective or preferred_job_role or interests %}
+        <div class="pf-meta-grid">
+          {% if career_objective %}
+            <div>
+              <div class="pf-meta-label">Career Objective</div>
+              <p style="margin:0;color:var(--pf-muted);font-size:0.94rem;">{{ career_objective }}</p>
+            </div>
+          {% endif %}
+          {% if preferred_job_role %}
+            <div>
+              <div class="pf-meta-label">Target Role</div>
+              <p style="margin:0;font-weight:600;font-size:0.96rem;">{{ preferred_job_role }}</p>
+            </div>
+          {% endif %}
+          {% if interests %}
+            <div>
+              <div class="pf-meta-label">Professional Interests</div>
+              <div class="pf-tag-list">
+                {% for interest in interests %}
+                  <span class="pf-tag">{{ interest }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}

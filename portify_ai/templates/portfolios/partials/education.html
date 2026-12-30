@@ -1,0 +1,29 @@
+{% if section_visibility.education %}
+<section id="sec-education" class="pf-section pf-reveal">
+  <div class="pf-container">
+    <h2 class="pf-section-title">Education</h2>
+    <div class="pf-timeline">
+      {% for edu in educations %}
+        <article class="pf-card">
+          <div class="pf-timeline-head">
+            <div>
+              <h3>{{ edu.institution }}</h3>
+              {% if edu.degree or edu.department %}
+                <div class="pf-org">
+                  {{ edu.degree }}{% if edu.degree and edu.department %} — {% endif %}{{ edu.department }}
+                </div>
+              {% endif %}
+            </div>
+            {% if edu.graduation_year %}
+              <div class="pf-duration">{{ edu.graduation_year }}</div>
+            {% endif %}
+          </div>
+          {% if edu.academic_achievements %}
+            <p class="pf-timeline-body">{{ edu.academic_achievements }}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

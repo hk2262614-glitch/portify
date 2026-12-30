@@ -1,0 +1,19 @@
+{% if section_visibility.skills %}
+<section id="sec-skills" class="pf-section pf-reveal">
+  <div class="pf-container">
+    <h2 class="pf-section-title">Skills &amp; Technologies</h2>
+    <div class="pf-skills-grid">
+      {% for group in skill_groups %}
+        <div class="pf-card pf-skill-group">
+          <h3>{{ group.label }}</h3>
+          <div class="pf-tag-list">
+            {% for item in group.items %}
+              <span class="pf-tag">{{ item }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
